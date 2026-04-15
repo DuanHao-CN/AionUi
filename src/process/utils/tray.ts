@@ -11,6 +11,7 @@ import {
   electronNativeImage as nativeImage,
   electronTray as Tray,
 } from '@/common/electronSafe';
+import { BRANDING } from '@/common/config/branding';
 import * as path from 'path';
 import i18n from '@process/services/i18n';
 import { workerTaskManager } from '../task/workerTaskManagerSingleton';
@@ -250,7 +251,7 @@ export const createOrUpdateTray = (): void => {
   try {
     const icon = getTrayIcon();
     tray = new Tray(icon);
-    tray.setToolTip('AionUi');
+    tray.setToolTip(BRANDING.runtime.trayToolTip);
     void buildTrayContextMenu().then((menu) => tray?.setContextMenu(menu));
 
     tray.on('double-click', () => {

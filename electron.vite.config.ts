@@ -1,10 +1,82 @@
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
 import { execSync } from 'child_process';
+import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import UnoCSS from 'unocss/vite';
 import unoConfig from './uno.config.ts';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+
+const branding = JSON.parse(readFileSync(resolve('branding.config.json'), 'utf8')) as {
+  appName: string;
+};
+
+const WEB_MANIFEST_FILE_NAME = 'manifest.webmanifest';
+const WEB_MANIFEST_THEME_COLOR = '#4E5969';
+
+function createWebManifest(appName: string): string {
+  return JSON.stringify(
+    {
+      name: appName,
+      short_name: appName,
+      description: `${appName} WebUI for mobile and desktop browsers.`,
+      start_url: './',
+      scope: './',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#ffffff',
+      theme_color: WEB_MANIFEST_THEME_COLOR,
+      icons: [
+        {
+          src: './pwa/icon-192.png',
+          sizes: '192x192',
+          type: 'image/png',
+        },
+        {
+          src: './pwa/icon-512.png',
+          sizes: '512x512',
+          type: 'image/png',
+        },
+      ],
+    },
+    null,
+    2
+  );
+}
+
+function brandingAssetsPlugin(appName: string) {
+  const manifestSource = createWebManifest(appName);
+
+  return {
+    name: 'vite-plugin-branding-assets',
+    transformIndexHtml(html: string) {
+      return html.replaceAll('__APP_BRAND_NAME__', appName);
+    },
+    configureServer(server: {
+      middlewares: {
+        use: (
+          path: string,
+          handler: (
+            _req: unknown,
+            res: { setHeader: (name: string, value: string) => void; end: (body: string) => void }
+          ) => void
+        ) => void;
+      };
+    }) {
+      server.middlewares.use(`/${WEB_MANIFEST_FILE_NAME}`, (_req, res) => {
+        res.setHeader('Content-Type', 'application/manifest+json');
+        res.end(manifestSource);
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: WEB_MANIFEST_FILE_NAME,
+        source: manifestSource,
+      });
+    },
+  };
+}
 
 // Build builtin MCP servers after main process bundle so they survive out/main/ cleanup.
 function buildMcpServersPlugin() {
@@ -188,6 +260,7 @@ export default defineConfig(({ mode }) => {
         dedupe: ['react', 'react-dom', 'react-router-dom'],
       },
       plugins: [
+        brandingAssetsPlugin(branding.appName),
         UnoCSS(unoConfig),
         iconParkPlugin(),
         ...(enableSentrySourceMaps ? [sentryVitePlugin(sentryPluginOptions)] : []),

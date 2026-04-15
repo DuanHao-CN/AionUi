@@ -6,6 +6,7 @@
 
 import { WEBUI_DEFAULT_PORT } from '@/common/config/constants';
 import { shell, webui, type IWebUIStatus } from '@/common/adapter/ipcBridge';
+import { getRepositoryWikiUrl } from '@/common/config/branding';
 import { ConfigStorage } from '@/common/config/storage';
 import AionModal from '@/renderer/components/base/AionModal';
 import AionScrollArea from '@/renderer/components/base/AionScrollArea';
@@ -741,9 +742,7 @@ const WebuiModalContent: React.FC = () => {
                 <button
                   className='text-primary hover:underline cursor-pointer bg-transparent border-none p-0 text-12px'
                   onClick={() =>
-                    shell.openExternal
-                      .invoke('https://github.com/iOfficeAI/AionUi/wiki/Remote-Internet-Access-Guide')
-                      .catch(console.error)
+                    shell.openExternal.invoke(getRepositoryWikiUrl('Remote-Internet-Access-Guide')).catch(console.error)
                   }
                 >
                   {t('settings.webui.viewGuide')}

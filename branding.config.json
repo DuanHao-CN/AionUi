@@ -1,0 +1,35 @@
+{
+  "appName": "EPS-X",
+  "assistantName": "EPS-X Assistant",
+  "copyrightOwner": "EPS-X",
+  "supportEmail": "service@epsnet.com.cn",
+  "website": "https://x.sozdata.com",
+  "repository": {
+    "owner": "iOfficeAI",
+    "name": "EPS-X"
+  },
+  "build": {
+    "appId": "com.eps-x.app",
+    "productName": "EPS-X",
+    "executableName": "EPS-X",
+    "protocolName": "EPS-X Protocol",
+    "protocolScheme": "eps-x",
+    "legacyProtocolSchemes": ["aionui"],
+    "desktopEntryName": "EPS-X",
+    "desktopIconName": "eps-x",
+    "maintainer": "eps-x",
+    "vendor": "eps-x"
+  },
+  "runtime": {
+    "httpReferer": "https://eps-x.com",
+    "userAgent": "EPS-X",
+    "devAppName": "EPS-X-Dev",
+    "devAppNameMultiInstance": "EPS-X-Dev-2",
+    "updateCachePrefix": "EPS-X-update",
+    "trayToolTip": "EPS-X"
+  },
+  "legacyNames": {
+    "appName": "AionUi",
+    "uppercaseAppName": "AionUI"
+  }
+}
