@@ -109,10 +109,11 @@ function getAsarEntries(asarPath: string): Set<string> {
 
 const rendererIndexPath = path.resolve(__dirname, '../../out/renderer/index.html');
 const pwaSourceFiles = [
+  path.resolve(__dirname, '../../branding.config.json'),
+  path.resolve(__dirname, '../../electron.vite.config.ts'),
   path.resolve(__dirname, '../../src/renderer/index.html'),
   path.resolve(__dirname, '../../src/renderer/main.tsx'),
   path.resolve(__dirname, '../../src/renderer/services/registerPwa.ts'),
-  path.resolve(__dirname, '../../public/manifest.webmanifest'),
   path.resolve(__dirname, '../../public/sw.js'),
 ];
 const envAsar = process.env.APP_ASAR_PATH;
@@ -152,10 +153,16 @@ runOrSkip('copies PWA assets into renderer output and packaged app.asar', () => 
 
   const manifestPath = path.resolve(__dirname, '../../out/renderer/manifest.webmanifest');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+    description: string;
     display: string;
     icons: Array<{ sizes: string; src: string }>;
+    name: string;
+    short_name: string;
   };
 
+  expect(manifest.name).toBe('EPS-X');
+  expect(manifest.short_name).toBe('EPS-X');
+  expect(manifest.description).toContain('EPS-X');
   expect(manifest.display).toBe('standalone');
   expect(manifest.icons).toEqual(
     expect.arrayContaining([

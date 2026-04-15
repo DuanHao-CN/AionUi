@@ -12,6 +12,7 @@ import { AnthropicRotatingClient, type AnthropicClientConfig } from './Anthropic
 import type { RotatingApiClientOptions } from './RotatingApiClient';
 import { getProviderAuthType } from '../utils/platformAuthType';
 import { isNewApiPlatform } from '../utils/platformConstants';
+import { BRANDING } from '../config/branding';
 
 export interface ClientOptions {
   timeout?: number;
@@ -77,8 +78,8 @@ export class ClientFactory {
           baseURL: baseUrl,
           timeout: options.timeout,
           defaultHeaders: {
-            'HTTP-Referer': 'https://aionui.com',
-            'X-Title': 'AionUi',
+            'HTTP-Referer': BRANDING.runtime.httpReferer,
+            'X-Title': BRANDING.runtime.userAgent,
           },
           ...(options.baseConfig as OpenAIClientConfig),
         };
@@ -129,8 +130,8 @@ export class ClientFactory {
           baseURL: baseUrl,
           timeout: options.timeout,
           defaultHeaders: {
-            'HTTP-Referer': 'https://aionui.com',
-            'X-Title': 'AionUi',
+            'HTTP-Referer': BRANDING.runtime.httpReferer,
+            'X-Title': BRANDING.runtime.userAgent,
           },
           ...(options.baseConfig as OpenAIClientConfig),
         };

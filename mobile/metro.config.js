@@ -6,8 +6,8 @@ const workspaceRoot = path.resolve(projectRoot, '..');
 
 const config = getDefaultConfig(projectRoot);
 
-// Share pure functions from the main AionUi project
-config.watchFolders = [path.resolve(workspaceRoot, 'src/common')];
+// Share the root branding config plus reusable modules from the main app.
+config.watchFolders = [workspaceRoot];
 
 // Resolve node_modules from mobile/ only
 config.resolver.nodeModulesPaths = [path.resolve(projectRoot, 'node_modules')];

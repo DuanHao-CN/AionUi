@@ -11,6 +11,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { getDataPath } from '@process/utils';
 import { closeDatabase, getDatabase } from '@process/services/database/export';
+import { APP_BRAND_NAME, APP_EXECUTABLE_NAME } from '@/common/config/branding';
 import path from 'path';
 
 // 颜色输出 / Color output
@@ -94,11 +95,11 @@ export async function resetPasswordCLI(username: string): Promise<void> {
     if (!hasUsersResult.data) {
       log.error('Database is not initialized yet');
       log.info('');
-      log.info('Please run AionUi at least once to initialize the database:');
-      log.info('  aionui --webui');
+      log.info(`Please run ${APP_BRAND_NAME} at least once to initialize the database:`);
+      log.info(`  ${APP_EXECUTABLE_NAME} --webui`);
       log.info('');
       log.info('Then you can reset the password using:');
-      log.info('  aionui --resetpass <username>');
+      log.info(`  ${APP_EXECUTABLE_NAME} --resetpass <username>`);
       process.exit(1);
     }
 

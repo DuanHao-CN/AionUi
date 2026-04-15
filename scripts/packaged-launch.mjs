@@ -3,6 +3,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { loadBranding } = require('./branding.js');
+const branding = loadBranding();
+const executableCandidates = Array.from(
+  new Set(
+    [branding.build.executableName, branding.build.executableName.toLowerCase()].filter(
+      (candidate) => typeof candidate === 'string' && candidate.length > 0
+    )
+  )
+);
+const windowsExecutableCandidates = executableCandidates.map((candidate) =>
+  candidate.endsWith('.exe') ? candidate : `${candidate}.exe`
+);
 
 function parseArgs(argv) {
   const flags = new Set(argv.filter((x) => x.startsWith('--')));
@@ -30,8 +45,10 @@ function resolvePackagedApp(projectRoot) {
 
   if (process.platform === 'win32') {
     for (const dir of ['win-unpacked', 'win-x64-unpacked', 'win-arm64-unpacked']) {
-      const exe = path.join(outDir, dir, 'AionUi.exe');
-      if (fs.existsSync(exe)) return { executablePath: exe, cwd: path.join(outDir, dir) };
+      for (const executableName of windowsExecutableCandidates) {
+        const exe = path.join(outDir, dir, executableName);
+        if (fs.existsSync(exe)) return { executablePath: exe, cwd: path.join(outDir, dir) };
+      }
     }
   } else if (process.platform === 'darwin') {
     for (const dir of ['mac-arm64', 'mac-x64', 'mac', 'mac-universal']) {
@@ -39,14 +56,16 @@ function resolvePackagedApp(projectRoot) {
       if (!fs.existsSync(macDir)) continue;
       const appBundle = fs.readdirSync(macDir).find((f) => f.endsWith('.app'));
       if (!appBundle) continue;
-      const exe = path.join(macDir, appBundle, 'Contents', 'MacOS', 'AionUi');
-      if (fs.existsSync(exe)) return { executablePath: exe, cwd: macDir };
+      for (const executableName of executableCandidates) {
+        const exe = path.join(macDir, appBundle, 'Contents', 'MacOS', executableName);
+        if (fs.existsSync(exe)) return { executablePath: exe, cwd: macDir };
+      }
     }
   } else {
     for (const dir of ['linux-unpacked', 'linux-x64-unpacked', 'linux-arm64-unpacked']) {
       const dirPath = path.join(outDir, dir);
       if (!fs.existsSync(dirPath)) continue;
-      for (const name of ['aionui', 'AionUi']) {
+      for (const name of executableCandidates) {
         const exe = path.join(dirPath, name);
         if (fs.existsSync(exe)) return { executablePath: exe, cwd: dirPath };
       }
@@ -70,8 +89,12 @@ async function main() {
   }
 
   if (shouldClean) {
-    await killProcessByName('AionUi.exe');
-    await killProcessByName('AionUi');
+    for (const executableName of windowsExecutableCandidates) {
+      await killProcessByName(executableName);
+    }
+    for (const executableName of executableCandidates) {
+      await killProcessByName(executableName);
+    }
     await killProcessByName('electron.exe');
     await killProcessByName('electron');
   }

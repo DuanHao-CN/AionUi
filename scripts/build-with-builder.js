@@ -16,6 +16,12 @@ const path = require('path');
 const crypto = require('crypto');
 const prepareBundledBun = require('./prepareBundledBun');
 const prepareAionrs = require('./prepareAionrs');
+const { loadBranding } = require('./branding');
+
+const BUILDER_CONFIG_FILE = 'electron-builder.config.js';
+const builderConfigPath = path.resolve(__dirname, '..', BUILDER_CONFIG_FILE);
+const branding = loadBranding();
+const windowsExecutableName = `${branding.build.executableName}.exe`;
 
 // DMG retry logic for macOS: detects DMG creation failures by checking artifacts
 // (.app exists but .dmg missing) and retries only the DMG step using
@@ -52,7 +58,8 @@ function computeSourceHash() {
     'bun.lock',
     'tsconfig.json',
     'electron.vite.config.ts',
-    'electron-builder.yml',
+    'branding.config.json',
+    BUILDER_CONFIG_FILE,
     'justfile',
   ];
 
@@ -217,16 +224,19 @@ function formatExecError(error) {
 }
 
 // Create DMG using electron-builder --prepackaged with .app path
-// This preserves DMG styling from electron-builder.yml (window size, icon positions, background)
+// This preserves DMG styling from the shared electron-builder config.
 function createDmgWithPrepackaged(appDir, targetArch) {
   const appName = fs.readdirSync(appDir).find((f) => f.endsWith('.app'));
   if (!appName) throw new Error(`No .app found in ${appDir}`);
   const appPath = path.join(appDir, appName);
 
-  execSync(`bunx electron-builder --mac dmg --${targetArch} --prepackaged "${appPath}" --publish=never`, {
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  });
+  execSync(
+    `bunx electron-builder --config "${builderConfigPath}" --mac dmg --${targetArch} --prepackaged "${appPath}" --publish=never`,
+    {
+      stdio: 'inherit',
+      shell: process.platform === 'win32',
+    }
+  );
 }
 
 function buildWithDmgRetry(cmd, targetArch) {
@@ -316,25 +326,21 @@ const builderArgs = args
   })
   .join(' ');
 
-// Get target architecture from electron-builder.yml
+// Get target architecture from electron-builder config
 function getTargetArchFromConfig(platform) {
   try {
-    const configPath = path.resolve(__dirname, '../electron-builder.yml');
-    const content = fs.readFileSync(configPath, 'utf8');
+    delete require.cache[builderConfigPath];
+    const config = require(builderConfigPath);
+    const target = config?.[platform]?.target;
+    if (!Array.isArray(target)) return null;
 
-    const platformRegex = new RegExp(`^${platform}:\\s*$`, 'm');
-    const platformMatch = content.match(platformRegex);
-    if (!platformMatch) return null;
+    for (const entry of target) {
+      if (entry && typeof entry === 'object' && Array.isArray(entry.arch) && entry.arch.length > 0) {
+        return entry.arch[0].trim();
+      }
+    }
 
-    const platformStartIndex = platformMatch.index;
-    const afterPlatform = content.slice(platformStartIndex + platformMatch[0].length);
-    const nextPlatformMatch = afterPlatform.match(/^[a-zA-Z][a-zA-Z0-9]*:/m);
-    const platformBlock = nextPlatformMatch
-      ? content.slice(platformStartIndex, platformStartIndex + platformMatch[0].length + nextPlatformMatch.index)
-      : content.slice(platformStartIndex);
-
-    const archMatch = platformBlock.match(/arch:\s*\[\s*([a-z0-9_]+)/i);
-    return archMatch ? archMatch[1].trim() : null;
+    return null;
   } catch (error) {
     return null;
   }
@@ -363,7 +369,7 @@ if (archArgs.length > 1) {
   targetArch = archArgs[0]; // Use first arch for webpack build
   console.log(`🔨 Multi-architecture build detected: ${archArgs.join(', ')}`);
 } else if (args[0] === 'auto') {
-  // Auto mode: detect from electron-builder.yml
+  // Auto mode: detect from electron-builder config
   let detectedPlatform = null;
   if (builderArgs.includes('--linux')) detectedPlatform = 'linux';
   else if (builderArgs.includes('--mac')) detectedPlatform = 'mac';
@@ -523,14 +529,16 @@ try {
     const winUnpackedDir = path.join(outDir, 'win-unpacked');
     let cleaned = tryRemoveDir(winUnpackedDir);
     if (!cleaned) {
-      const aionRunning = isProcessRunningWindows('AionUi.exe');
+      const appRunning = isProcessRunningWindows(windowsExecutableName);
       const electronRunning = isProcessRunningWindows('electron.exe');
-      if (aionRunning || electronRunning) {
-        console.log('⚠️  Detected running AionUi/Electron process. Attempting to close...');
-        killWindowsProcesses(['AionUi.exe', 'electron.exe']);
+      if (appRunning || electronRunning) {
+        console.log(`⚠️  Detected running ${branding.build.executableName}/Electron process. Attempting to close...`);
+        killWindowsProcesses([windowsExecutableName, 'electron.exe']);
         cleaned = tryRemoveDir(winUnpackedDir);
         if (!cleaned) {
-          console.log('⚠️  Directory still locked. Please close any running AionUi/Electron processes and retry.');
+          console.log(
+            `⚠️  Directory still locked. Please close any running ${branding.build.executableName}/Electron processes and retry.`
+          );
         }
       }
     }
@@ -541,11 +549,11 @@ try {
     cleanupWindowsPackOutput();
   }
 
-  const builderCommand = `bunx electron-builder ${builderArgs} ${archFlag} ${nsisInclude} ${publishArg}`;
+  const builderCommand = `bunx electron-builder --config "${builderConfigPath}" ${builderArgs} ${archFlag} ${nsisInclude} ${publishArg}`;
   try {
     buildWithDmgRetry(builderCommand, targetArch);
   } catch (error) {
-    const winExePath = path.join(outDir, 'win-unpacked', 'AionUi.exe');
+    const winExePath = path.join(outDir, 'win-unpacked', windowsExecutableName);
     const firstError = formatExecError(error);
     const canRetryWithoutExecutableEdit =
       process.platform === 'win32' && isWindowsBuild && process.env.CI !== 'true' && fs.existsSync(winExePath);
@@ -554,7 +562,7 @@ try {
       throw error;
     }
 
-    console.log('⚠️  Windows local build failed after AionUi.exe was produced.');
+    console.log(`⚠️  Windows local build failed after ${windowsExecutableName} was produced.`);
     if (firstError) {
       console.log('   First failure summary:');
       console.log(
@@ -567,7 +575,7 @@ try {
     }
     console.log('   Retrying local build with win.signAndEditExecutable=false...');
     console.log('   This fallback is intended for transient rcedit / file-lock failures on developer machines.');
-    killWindowsProcesses(['AionUi.exe', 'electron.exe']);
+    killWindowsProcesses([windowsExecutableName, 'electron.exe']);
     cleanupWindowsPackOutput();
 
     try {
