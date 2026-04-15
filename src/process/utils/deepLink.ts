@@ -6,8 +6,10 @@
 
 import type { BrowserWindow } from 'electron';
 import { ipcBridge } from '@/common';
+import { APP_PROTOCOL_SCHEME, APP_PROTOCOL_SCHEMES, findAppProtocolUrlInArgs } from '@/common/config/branding';
 
-export const PROTOCOL_SCHEME = 'aionui';
+export const PROTOCOL_SCHEME = APP_PROTOCOL_SCHEME;
+export const PROTOCOL_SCHEMES = APP_PROTOCOL_SCHEMES;
 
 /**
  * Parse an aionui:// URL into action and params.
@@ -18,7 +20,8 @@ export const PROTOCOL_SCHEME = 'aionui';
 export const parseDeepLinkUrl = (url: string): { action: string; params: Record<string, string> } | null => {
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== `${PROTOCOL_SCHEME}:`) return null;
+    const protocolScheme = parsed.protocol.slice(0, -1);
+    if (!PROTOCOL_SCHEMES.includes(protocolScheme)) return null;
 
     const hostname = parsed.hostname || '';
     const pathname = parsed.pathname.replace(/^\/+/, '');
@@ -49,7 +52,7 @@ export const parseDeepLinkUrl = (url: string): { action: string; params: Record<
 };
 
 let mainWindowRef: BrowserWindow | null = null;
-let pendingDeepLinkUrl: string | null = process.argv.find((arg) => arg.startsWith(`${PROTOCOL_SCHEME}://`)) || null;
+let pendingDeepLinkUrl: string | null = findAppProtocolUrlInArgs(process.argv);
 
 export const setDeepLinkMainWindow = (win: BrowserWindow): void => {
   mainWindowRef = win;
@@ -59,6 +62,10 @@ export const getPendingDeepLinkUrl = (): string | null => pendingDeepLinkUrl;
 
 export const clearPendingDeepLinkUrl = (): void => {
   pendingDeepLinkUrl = null;
+};
+
+export const findDeepLinkUrlInArgs = (argv: readonly string[]): string | null => {
+  return findAppProtocolUrlInArgs(argv);
 };
 
 /**

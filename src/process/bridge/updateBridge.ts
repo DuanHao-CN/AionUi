@@ -18,6 +18,7 @@ import { app } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import semver from 'semver';
+import { APP_REPOSITORY_SLUG, BRANDING } from '@/common/config/branding';
 import { autoUpdaterService } from '../services/autoUpdaterService';
 
 type GitHubReleaseApiAsset = {
@@ -44,8 +45,8 @@ interface AutoUpdateCheckParams {
   includePrerelease?: boolean;
 }
 
-const DEFAULT_REPO = 'iOfficeAI/AionUi';
-const DEFAULT_USER_AGENT = 'AionUi';
+const DEFAULT_REPO = APP_REPOSITORY_SLUG;
+const DEFAULT_USER_AGENT = BRANDING.runtime.userAgent;
 const ALLOWED_ASSET_EXTS = new Set(['.exe', '.msi', '.dmg', '.zip', '.deb', '.rpm']);
 const ALLOWED_DOWNLOAD_HOSTS = new Set<string>([
   'github.com',
@@ -290,7 +291,7 @@ const sanitizeFileName = (name: string): string => {
   // Keep only base name and trim weird whitespace.
   const base = path.basename(name).trim();
   // Avoid empty names.
-  return base || `AionUi-update-${Date.now()}`;
+  return base || `${BRANDING.runtime.updateCachePrefix}-${Date.now()}`;
 };
 
 const ensureUniquePath = (target: string): string => {

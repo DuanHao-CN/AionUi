@@ -6,6 +6,7 @@
 
 import i18n from 'i18next';
 import { ProcessConfig } from '@process/utils/initStorage';
+import { BRANDING_I18N_VARIABLES, applyBrandingToResourceBundle } from '@/common/config/branding';
 import {
   DEFAULT_LANGUAGE,
   normalizeLanguageCode,
@@ -36,10 +37,23 @@ const localeData: LocaleData = {
   'tr-TR': trTR,
 };
 
-const fallbackData = localeData[DEFAULT_LANGUAGE] ?? {};
+const brandedLocaleCache = new Map<string, Record<string, unknown>>();
+
+function getBrandedLocaleModules(locale: string): Record<string, unknown> {
+  const normalized = normalizeLanguageCode(locale);
+  const cached = brandedLocaleCache.get(normalized);
+  if (cached) return cached;
+
+  const source = localeData[normalized] ?? localeData[DEFAULT_LANGUAGE] ?? {};
+  const branded = applyBrandingToResourceBundle(source);
+  brandedLocaleCache.set(normalized, branded);
+  return branded;
+}
+
+const fallbackData = getBrandedLocaleModules(DEFAULT_LANGUAGE);
 
 function getLocaleModules(locale: string): Record<string, unknown> {
-  const data = localeData[locale];
+  const data = getBrandedLocaleModules(locale);
   if (!data) return fallbackData;
   if (locale === DEFAULT_LANGUAGE) return data;
   return mergeWithFallback(fallbackData, data);
@@ -53,7 +67,7 @@ export const i18nReady = (async (): Promise<void> => {
     },
     fallbackLng: DEFAULT_LANGUAGE,
     debug: false,
-    interpolation: { escapeValue: false },
+    interpolation: { escapeValue: false, defaultVariables: BRANDING_I18N_VARIABLES },
   });
 
   const language = await ProcessConfig.get('language');

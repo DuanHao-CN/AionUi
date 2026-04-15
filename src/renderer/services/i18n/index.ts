@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next';
 import { ConfigStorage } from '@/common/config/storage';
 import { ipcBridge } from '@/common';
 import i18nConfig from '@/common/config/i18n-config.json';
+import { BRANDING_I18N_VARIABLES, applyBrandingToResourceBundle } from '@/common/config/branding';
 import {
   DEFAULT_LANGUAGE,
   normalizeLanguageCode,
@@ -39,7 +40,20 @@ const localeData: LocaleData = {
   'ru-RU': ruRU,
 };
 
-const fallbackLocale = localeData[DEFAULT_LANGUAGE] ?? {};
+const brandedLocaleCache = new Map<string, Record<string, unknown>>();
+
+function getBrandedLocaleModules(locale: string): Record<string, unknown> {
+  const normalized = normalizeLanguageCode(locale);
+  const cached = brandedLocaleCache.get(normalized);
+  if (cached) return cached;
+
+  const source = localeData[normalized] ?? localeData[DEFAULT_LANGUAGE] ?? {};
+  const branded = applyBrandingToResourceBundle(source);
+  brandedLocaleCache.set(normalized, branded);
+  return branded;
+}
+
+const fallbackLocale = getBrandedLocaleModules(DEFAULT_LANGUAGE);
 
 // Cache for loaded translations
 const loadedTranslations = new Map<string, Record<string, unknown>>();
@@ -49,7 +63,7 @@ loadedTranslations.set(DEFAULT_LANGUAGE, fallbackLocale as Record<string, unknow
 
 function getLocaleModules(locale: string): Record<string, unknown> {
   const normalized = normalizeLanguageCode(locale);
-  const modules = localeData[normalized] ?? fallbackLocale;
+  const modules = getBrandedLocaleModules(normalized);
   if (normalized === DEFAULT_LANGUAGE) return modules;
   return mergeWithFallback(fallbackLocale, modules);
 }
@@ -82,7 +96,7 @@ i18n
     lng: (typeof localStorage !== 'undefined' ? localStorage.getItem('i18nextLng') : null) || DEFAULT_LANGUAGE,
     fallbackLng: DEFAULT_LANGUAGE,
     debug: false,
-    interpolation: { escapeValue: false },
+    interpolation: { escapeValue: false, defaultVariables: BRANDING_I18N_VARIABLES },
   })
   .catch((error: Error) => {
     console.error('Failed to initialize i18n:', error);

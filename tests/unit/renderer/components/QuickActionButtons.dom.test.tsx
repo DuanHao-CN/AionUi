@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { APP_REPOSITORY_URL } from '@/common/config/branding';
 import QuickActionButtons from '@renderer/pages/guid/components/QuickActionButtons';
 
 const { navigateMock, onStatusChangedMock, getStatusInvokeMock } = vi.hoisted(() => ({
@@ -75,7 +76,7 @@ describe('QuickActionButtons', () => {
     );
 
     fireEvent.click(screen.getByText('conversation.welcome.quickActionStar').closest('div') as HTMLElement);
-    expect(onOpenLink).toHaveBeenCalledWith('https://github.com/iOfficeAI/AionUi');
+    expect(onOpenLink).toHaveBeenCalledWith(APP_REPOSITORY_URL);
     expect(onOpenBugReport).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText(/settings\.webui/).closest('div') as HTMLElement);

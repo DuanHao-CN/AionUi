@@ -7,6 +7,7 @@
 import { ipcBridge } from '@/common';
 import type { IResponseMessage } from '@/common/adapter/ipcBridge';
 import type { IProvider } from '@/common/config/storage';
+import { getRepositoryWikiUrl } from '@/common/config/branding';
 import { uuid } from '@/common/utils';
 import { Button, Divider, Message, Popconfirm, Collapse, Tag, Switch, Tooltip } from '@arco-design/web-react';
 import { DeleteFour, Info, Minus, Plus, Write, Heartbeat } from '@icon-park/react';
@@ -56,6 +57,8 @@ const getNextProtocol = (current: string): string => {
   const nextIdx = (idx + 1) % NEW_API_PROTOCOL_OPTIONS.length;
   return NEW_API_PROTOCOL_OPTIONS[nextIdx].value;
 };
+
+const LLM_CONFIGURATION_GUIDE_URL = getRepositoryWikiUrl('LLM-Configuration');
 
 // Calculate API Key count
 const getApiKeyCount = (apiKey: string): number => {
@@ -507,7 +510,7 @@ const ModelModalContent: React.FC = () => {
             <p className='text-14px text-t-secondary text-center max-w-400px'>
               {t('settings.needHelpConfigGuide')}
               <a
-                href='https://github.com/iOfficeAI/AionUi/wiki/LLM-Configuration'
+                href={LLM_CONFIGURATION_GUIDE_URL}
                 target='_blank'
                 rel='noopener noreferrer'
                 className='text-[rgb(var(--primary-6))] hover:text-[rgb(var(--primary-5))] underline ml-4px'

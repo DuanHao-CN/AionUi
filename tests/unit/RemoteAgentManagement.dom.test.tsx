@@ -7,6 +7,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import React from 'react';
+import { getRepositoryWikiUrl } from '@/common/config/branding';
 
 // ---------------------------------------------------------------------------
 // Hoisted mocks
@@ -143,9 +144,7 @@ describe('RemoteAgentManagement', () => {
 
     fireEvent.click(screen.getByText('settings.remoteAgent.guideAction'));
 
-    expect(mockOpenExternalUrl).toHaveBeenCalledWith(
-      'https://github.com/iOfficeAI/AionUi/wiki/Remote-Agent-Guide-Chinese'
-    );
+    expect(mockOpenExternalUrl).toHaveBeenCalledWith(getRepositoryWikiUrl('Remote-Agent-Guide-Chinese'));
   });
 
   it('shows the guide entry inside the add modal', async () => {

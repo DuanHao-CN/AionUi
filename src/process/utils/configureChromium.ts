@@ -68,12 +68,16 @@ if (isWebUI || isResetPassword) {
 // Multi-instance support: a file-based registry tracks all active instances
 // so each one gets a unique port and MCP tools can discover them all.
 // Registry file: ~/.aionui-cdp-registry.json
+// Override via AIONUI_CDP_REGISTRY_PATH for tests or isolated environments.
 // ---------------------------------------------------------------------------
 
 export const DEFAULT_CDP_PORT = 9230;
 export const CDP_PORT_RANGE_START = 9230;
 export const CDP_PORT_RANGE_END = 9250;
-const CDP_REGISTRY_FILE = path.join(os.homedir(), '.aionui-cdp-registry.json');
+const resolveCdpRegistryFile = (): string => {
+  const customRegistryPath = process.env.AIONUI_CDP_REGISTRY_PATH;
+  return customRegistryPath ? path.resolve(customRegistryPath) : path.join(os.homedir(), '.aionui-cdp-registry.json');
+};
 const CDP_CONFIG_FILE = 'cdp.config.json';
 
 /** CDP configuration stored in userData directory */
@@ -111,8 +115,9 @@ export interface CdpStatus {
 /** Read the CDP registry file, returning an empty array on any error. */
 function readRegistry(): CdpRegistryEntry[] {
   try {
-    if (!fs.existsSync(CDP_REGISTRY_FILE)) return [];
-    const raw = fs.readFileSync(CDP_REGISTRY_FILE, 'utf-8');
+    const registryFile = resolveCdpRegistryFile();
+    if (!fs.existsSync(registryFile)) return [];
+    const raw = fs.readFileSync(registryFile, 'utf-8');
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -123,7 +128,7 @@ function readRegistry(): CdpRegistryEntry[] {
 /** Write the CDP registry file atomically. */
 function writeRegistry(entries: CdpRegistryEntry[]): void {
   try {
-    fs.writeFileSync(CDP_REGISTRY_FILE, JSON.stringify(entries, null, 2), 'utf-8');
+    fs.writeFileSync(resolveCdpRegistryFile(), JSON.stringify(entries, null, 2), 'utf-8');
   } catch {
     // Non-critical — log but don't crash
     console.warn('[CDP] Failed to write CDP registry file');

@@ -2,6 +2,11 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import * as Localization from 'expo-localization';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  APP_ASSISTANT_NAME,
+  APP_BRAND_NAME,
+  applyBrandingToResourceBundle,
+} from '../../../src/common/config/branding';
 
 import enUS from './locales/en-US.json';
 import zhCN from './locales/zh-CN.json';
@@ -9,8 +14,8 @@ import zhCN from './locales/zh-CN.json';
 const LANGUAGE_KEY = 'aionui_language';
 
 const resources = {
-  'en-US': { translation: enUS },
-  'zh-CN': { translation: zhCN },
+  'en-US': { translation: applyBrandingToResourceBundle(enUS) },
+  'zh-CN': { translation: applyBrandingToResourceBundle(zhCN) },
 };
 
 const detectDeviceLanguage = (): string => {
@@ -39,7 +44,13 @@ export const initI18n = async () => {
     resources,
     lng,
     fallbackLng: 'en-US',
-    interpolation: { escapeValue: false },
+    interpolation: {
+      escapeValue: false,
+      defaultVariables: {
+        appName: APP_BRAND_NAME,
+        assistantName: APP_ASSISTANT_NAME,
+      },
+    },
     react: { useSuspense: false },
   });
 
