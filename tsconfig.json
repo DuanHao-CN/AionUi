@@ -24,6 +24,7 @@
   },
   "include": [
     "src/**/*",
+    "branding.config.json",
     "uno.config.ts",
     "electron.vite.config.ts",
     "playwright.config.ts",

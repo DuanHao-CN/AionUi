@@ -1,4 +1,5 @@
 import path from 'path';
+import { BRANDING } from '@/common/config/branding';
 import type { IPlatformServices } from './IPlatformServices';
 import { NodePlatformServices } from './NodePlatformServices';
 
@@ -10,7 +11,7 @@ let _services: IPlatformServices | null = null;
  */
 export function getDevAppName(): string {
   const isMultiInstance = process.env.AIONUI_MULTI_INSTANCE === '1';
-  return isMultiInstance ? 'AionUi-Dev-2' : 'AionUi-Dev';
+  return isMultiInstance ? BRANDING.runtime.devAppNameMultiInstance : BRANDING.runtime.devAppName;
 }
 
 export function registerPlatformServices(services: IPlatformServices): void {

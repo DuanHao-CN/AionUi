@@ -9,6 +9,14 @@ import { Github, Right } from '@icon-park/react';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
+import {
+  APP_BRAND_NAME,
+  APP_OFFICIAL_WEBSITE_URL,
+  APP_REPOSITORY_ISSUES_URL,
+  APP_REPOSITORY_RELEASES_URL,
+  APP_REPOSITORY_URL,
+  APP_REPOSITORY_WIKI_URL,
+} from '@/common/config/branding';
 import { useSettingsViewMode } from '../settingsViewContext';
 import { isElectronDesktop, openExternalUrl } from '@/renderer/utils/platform';
 import packageJson from '../../../../../../package.json';
@@ -54,17 +62,17 @@ const AboutModalContent: React.FC = () => {
   const linkItems: LinkItem[] = [
     {
       title: t('settings.helpDocumentation'),
-      url: 'https://github.com/iOfficeAI/AionUi/wiki',
+      url: APP_REPOSITORY_WIKI_URL,
       icon: <Right theme='outline' size='16' />,
     },
     {
       title: t('settings.updateLog'),
-      url: 'https://github.com/iOfficeAI/AionUi/releases',
+      url: APP_REPOSITORY_RELEASES_URL,
       icon: <Right theme='outline' size='16' />,
     },
     {
       title: t('settings.feedback'),
-      url: 'https://github.com/iOfficeAI/AionUi/issues',
+      url: APP_REPOSITORY_ISSUES_URL,
       icon: <Right theme='outline' size='16' />,
     },
     {
@@ -79,7 +87,7 @@ const AboutModalContent: React.FC = () => {
     },
     {
       title: t('settings.officialWebsite'),
-      url: 'https://www.aionui.com',
+      url: APP_OFFICIAL_WEBSITE_URL,
       icon: <Right theme='outline' size='16' />,
     },
   ];
@@ -97,7 +105,7 @@ const AboutModalContent: React.FC = () => {
           {/* App Info Section */}
           <div className='flex flex-col items-center pb-24px'>
             <Typography.Title heading={3} className='text-24px font-bold text-t-primary mb-8px'>
-              AionUi
+              {APP_BRAND_NAME}
             </Typography.Title>
             <Typography.Text className='text-14px text-t-secondary mb-12px text-center'>
               {t('settings.appDescription')}
@@ -109,9 +117,7 @@ const AboutModalContent: React.FC = () => {
               <div
                 className='text-t-primary cursor-pointer hover:text-t-secondary transition-colors p-4px'
                 onClick={() =>
-                  openLink('https://github.com/iOfficeAI/AionUi').catch((error) =>
-                    console.error('Failed to open link:', error)
-                  )
+                  openLink(APP_REPOSITORY_URL).catch((error) => console.error('Failed to open link:', error))
                 }
               >
                 <Github theme='outline' size='20' />
