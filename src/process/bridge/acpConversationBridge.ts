@@ -11,6 +11,7 @@ import type { IWorkerTaskManager } from '@process/task/IWorkerTaskManager';
 import AcpAgentManager from '@process/task/AcpAgentManager';
 import { GeminiAgentManager } from '@process/task/GeminiAgentManager';
 import { AionrsManager } from '@process/task/AionrsManager';
+import { APP_CLI_NAME } from '@/common/config/branding';
 import { mcpService } from '@/process/services/mcpServices/McpService';
 import { ipcBridge } from '@/common';
 import * as os from 'os';
@@ -56,7 +57,7 @@ export function initAcpConversationBridge(workerTaskManager: IWorkerTaskManager)
       // Insert at front so Aion CLI appears before other agents (including Gemini)
       const aionrs = detectAionrs();
       if (aionrs.available) {
-        const aionrsAgent = { backend: 'aionrs' as const, name: 'Aion CLI', cliPath: aionrs.path };
+        const aionrsAgent = { backend: 'aionrs' as const, name: APP_CLI_NAME, cliPath: aionrs.path };
         enriched.unshift({
           ...aionrsAgent,
           supportedTransports: mcpService.getSupportedTransportsForAgent(aionrsAgent),

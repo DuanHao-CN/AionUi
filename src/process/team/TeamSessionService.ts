@@ -1,5 +1,6 @@
 // src/process/team/TeamSessionService.ts
 import { ipcBridge } from '@/common';
+import { APP_CLI_NAME } from '@/common/config/branding';
 import { uuid } from '@/common/utils';
 import { GOOGLE_AUTH_PROVIDER_ID } from '@/common/config/constants';
 import {
@@ -153,7 +154,7 @@ export class TeamSessionService {
 
     const provider = providers[0];
     if (!provider) {
-      throw new Error('No enabled model provider for Aion CLI');
+      throw new Error(`No enabled model provider for ${APP_CLI_NAME}`);
     }
 
     const enabledModel = provider.model?.find((m: string) => provider.modelEnabled?.[m] !== false);

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { APP_CLI_NAME } from '../../src/common/config/branding';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveLocaleKey } from '../../src/common/utils';
 
@@ -199,7 +200,7 @@ describe('createConversationParams', () => {
   it('throws error for aionrs if no enabled provider', async () => {
     configGet.mockResolvedValue([{ id: 'p1', enabled: false, model: ['m1'] }]);
     await expect(buildCliAgentParams({ backend: 'aionrs', name: 'Agent' }, '/tmp')).rejects.toThrow(
-      'No enabled model provider for Aion CLI'
+      `No enabled model provider for ${APP_CLI_NAME}`
     );
   });
 

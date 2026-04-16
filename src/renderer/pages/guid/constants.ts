@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { APP_CLI_NAME } from '@/common/config/branding';
 import coworkSvg from '@/renderer/assets/icons/cowork.svg';
 
 /**
@@ -19,7 +20,7 @@ export const CUSTOM_AVATAR_IMAGE_MAP: Record<string, string> = {
  * Shared by GuidPage and AssistantEditDrawer.
  */
 export const BUILTIN_AGENT_OPTIONS: { value: string; label: string }[] = [
-  { value: 'aionrs', label: 'Aion CLI' },
+  { value: 'aionrs', label: APP_CLI_NAME },
   { value: 'gemini', label: 'Gemini CLI' },
   { value: 'claude', label: 'Claude Code' },
   { value: 'qwen', label: 'Qwen Code' },

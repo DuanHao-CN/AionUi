@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   APP_ASSISTANT_NAME,
   APP_BRAND_NAME,
+  APP_CLI_NAME,
   APP_REPOSITORY_RELEASES_URL,
   APP_REPOSITORY_URL,
   APP_REPOSITORY_WIKI_URL,
@@ -24,6 +25,8 @@ describe('branding config helpers', () => {
   it('replaces legacy brand names in plain text', () => {
     expect(applyBrandingToText('AionUi - Sign In')).toBe(`${APP_BRAND_NAME} - Sign In`);
     expect(applyBrandingToText('QR Login - AionUI')).toBe(`QR Login - ${APP_BRAND_NAME}`);
+    expect(applyBrandingToText('Aion CLI is ready')).toBe(`${APP_CLI_NAME} is ready`);
+    expect(applyBrandingToText('Open AionCLI settings')).toBe(`Open ${APP_CLI_NAME} settings`);
   });
 
   it('preserves URLs while branding nested resource bundles', () => {

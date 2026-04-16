@@ -5,6 +5,7 @@
  */
 
 import { ipcBridge } from '@/common';
+import { APP_CLI_NAME } from '@/common/config/branding';
 import { uuid } from '@/common/utils';
 import ContextUsageIndicator from '@/renderer/components/agent/ContextUsageIndicator';
 import FilePreview from '@/renderer/components/media/FilePreview';
@@ -187,7 +188,7 @@ const AionrsSendBox: React.FC<{
           conversation_id,
           files,
         });
-        assertBridgeSuccess(result, 'Failed to send message to Aion CLI');
+        assertBridgeSuccess(result, `Failed to send message to ${APP_CLI_NAME}`);
         emitter.emit('chat.history.refresh');
         if (files.length > 0) {
           emitter.emit('aionrs.workspace.refresh');
