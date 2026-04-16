@@ -7,6 +7,7 @@ export const BRANDING: Readonly<BrandConfig> = Object.freeze(brandingSource);
 
 export const APP_BRAND_NAME = BRANDING.appName;
 export const APP_ASSISTANT_NAME = BRANDING.assistantName;
+export const APP_CLI_NAME = `${APP_BRAND_NAME} CLI`;
 export const APP_EXECUTABLE_NAME = BRANDING.build.executableName;
 export const APP_SUPPORT_EMAIL = BRANDING.supportEmail;
 export const APP_OFFICIAL_WEBSITE_URL = BRANDING.website;
@@ -23,9 +24,12 @@ export const APP_REPOSITORY_ISSUES_URL = `${APP_REPOSITORY_URL}/issues`;
 export const BRANDING_I18N_VARIABLES = Object.freeze({
   appName: APP_BRAND_NAME,
   assistantName: APP_ASSISTANT_NAME,
+  cliName: APP_CLI_NAME,
 });
 
 const LEGACY_NAME_REPLACEMENTS = [
+  ['AionCLI', APP_CLI_NAME],
+  ['Aion CLI', APP_CLI_NAME],
   [BRANDING.legacyNames.uppercaseAppName, APP_BRAND_NAME],
   [BRANDING.legacyNames.appName, APP_BRAND_NAME],
 ] as const;

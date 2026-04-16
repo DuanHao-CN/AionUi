@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { APP_BRAND_NAME } from '@/common/config/branding';
 
 interface OpenClawChannelAccount {
   enabled: boolean;
@@ -184,10 +185,10 @@ export function getConflictResolutionSteps(platform: 'lark' | 'telegram'): strin
   const platformName = platform === 'lark' ? 'Feishu' : 'Telegram';
 
   return [
-    `Detected conflict: OpenClaw ${platformName} channel is using the same credentials as AionUi.`,
+    `Detected conflict: OpenClaw ${platformName} channel is using the same credentials as ${APP_BRAND_NAME}.`,
     ``,
-    `This means messages are being handled by OpenClaw, not AionUi Channels.`,
-    `Switching agents in AionUi will have no effect.`,
+    `This means messages are being handled by OpenClaw, not ${APP_BRAND_NAME} Channels.`,
+    `Switching agents in ${APP_BRAND_NAME} will have no effect.`,
     ``,
     `To fix this, choose one:`,
     ``,
@@ -198,11 +199,11 @@ export function getConflictResolutionSteps(platform: 'lark' | 'telegram'): strin
     ``,
     `Option 2: Use different credentials`,
     `  - Create a new ${platformName} bot`,
-    `  - Configure it in AionUi Channels`,
+    `  - Configure it in ${APP_BRAND_NAME} Channels`,
     `  - Keep OpenClaw ${platformName} channel for other use`,
     ``,
     `Option 3: Use OpenClaw for ${platformName}`,
-    `  - Disable ${platformName} in AionUi Channels`,
+    `  - Disable ${platformName} in ${APP_BRAND_NAME} Channels`,
     `  - Use OpenClaw's native ${platformName} integration`,
   ];
 }

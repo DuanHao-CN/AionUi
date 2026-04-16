@@ -4,6 +4,7 @@ set -euo pipefail
 
 OUTPUT_DIR="${1:-release-assets}"
 ERRORS=0
+ARTIFACT_PREFIX="EPS-X"
 
 for f in latest.yml latest-mac.yml latest-linux.yml latest-linux-arm64.yml; do
   if [ ! -f "$OUTPUT_DIR/$f" ]; then
@@ -65,7 +66,13 @@ for f in latest-win-arm64.yml latest-arm64-mac.yml; do
   fi
 done
 
-for f in AionUi-1.0.0-win-x64.exe AionUi-1.0.0-win-arm64.exe AionUi-1.0.0-mac-x64.dmg AionUi-1.0.0-mac-arm64.dmg AionUi-1.0.0.deb AionUi-1.0.0-arm64.deb; do
+for f in \
+  "${ARTIFACT_PREFIX}-1.0.0-win-x64.exe" \
+  "${ARTIFACT_PREFIX}-1.0.0-win-arm64.exe" \
+  "${ARTIFACT_PREFIX}-1.0.0-mac-x64.dmg" \
+  "${ARTIFACT_PREFIX}-1.0.0-mac-arm64.dmg" \
+  "${ARTIFACT_PREFIX}-1.0.0.deb" \
+  "${ARTIFACT_PREFIX}-1.0.0-arm64.deb"; do
   if [ ! -f "$OUTPUT_DIR/$f" ]; then
     echo "FAIL: missing distributable: $f"
     ERRORS=$((ERRORS + 1))

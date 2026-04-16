@@ -8,6 +8,7 @@ import { Router } from 'express';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
+import { APP_BRAND_NAME } from '@/common/config/branding';
 import { fileOperationLimiter } from './middleware/security';
 
 // Allow browsing within the running workspace, current user's home directory,
@@ -388,7 +389,7 @@ router.get('/shortcuts', fileOperationLimiter, (_req, res) => {
   try {
     const shortcuts = [
       {
-        name: 'AionUi Directory',
+        name: `${APP_BRAND_NAME} Directory`,
         path: process.cwd(),
         icon: '🤖',
       },

@@ -5,6 +5,7 @@
  */
 
 import { ConfigStorage } from '@/common/config/storage';
+import { APP_CLI_NAME } from '@/common/config/branding';
 import type { ICreateConversationParams } from '@/common/adapter/ipcBridge';
 import type { TProviderWithModel } from '@/common/config/storage';
 import { resolveLocaleKey } from '@/common/utils';
@@ -31,7 +32,7 @@ export async function getDefaultAionrsModel(): Promise<TProviderWithModel> {
   // aionrs supports all platforms via OpenAI-compatible protocol
   const provider = providers.find((p) => p.enabled !== false);
   if (!provider) {
-    throw new Error('No enabled model provider for Aion CLI');
+    throw new Error(`No enabled model provider for ${APP_CLI_NAME}`);
   }
 
   const enabledModel = provider.model.find((m) => provider.modelEnabled?.[m] !== false);

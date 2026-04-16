@@ -6,6 +6,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { ipcBridge } from '@/common';
+import { APP_CLI_NAME } from '@/common/config/branding';
 import { Tag, Typography } from '@arco-design/web-react';
 import { useTranslation } from 'react-i18next';
 import SettingsPageWrapper from './components/SettingsPageWrapper';
@@ -33,7 +34,7 @@ const AionrsSettings: React.FC = () => {
     <SettingsPageWrapper>
       <div className='flex flex-col gap-16px'>
         <Typography.Title heading={5} className='!mb-0'>
-          Aion CLI
+          {APP_CLI_NAME}
         </Typography.Title>
 
         {/* Status */}
@@ -63,8 +64,7 @@ const AionrsSettings: React.FC = () => {
         {/* Info */}
         <Typography.Text type='secondary' className='text-12px'>
           {t('settings.aionrs.providerNote', {
-            defaultValue:
-              'Provider and API key settings are managed in the Models page. Aion CLI supports: Anthropic, OpenAI, AWS Bedrock.',
+            defaultValue: `Provider and API key settings are managed in the Models page. ${APP_CLI_NAME} supports: Anthropic, OpenAI, AWS Bedrock.`,
           })}
         </Typography.Text>
       </div>

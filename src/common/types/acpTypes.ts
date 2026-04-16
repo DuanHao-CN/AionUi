@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { APP_CLI_NAME } from '@/common/config/branding';
+
 /**
  * ACP Backend 类型定义
  * ACP Backend Type Definitions
@@ -540,7 +542,7 @@ export const ACP_BACKENDS_ALL: Record<AcpBackendAll, AcpBackendConfig> = {
   },
   aionrs: {
     id: 'aionrs',
-    name: 'Aion CLI',
+    name: APP_CLI_NAME,
     cliCommand: 'aionrs',
     authRequired: false, // Auth handled via env vars from model config
     enabled: true,

@@ -12,6 +12,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { APP_BRAND_NAME } from '@/common/config/branding';
 import { getEnhancedEnv, normalizeNpxArgsForBundledBun, resolveNpxPath } from '@/process/utils/shellEnv';
 
 /**
@@ -265,8 +266,7 @@ export abstract class AbstractMcpAgent implements IMcpProtocol {
         if (isNpx) {
           return {
             success: false,
-            error:
-              'Bundled bun runtime is unavailable. Please reinstall AionUi or use a direct stdio command instead of npx.',
+            error: `Bundled bun runtime is unavailable. Please reinstall ${APP_BRAND_NAME} or use a direct stdio command instead of npx.`,
           };
         }
         return {
@@ -280,7 +280,7 @@ export abstract class AbstractMcpAgent implements IMcpProtocol {
       if (errorCode === 'EACCES' || errorMessage.includes('EACCES') || errorMessage.includes('permission denied')) {
         return {
           success: false,
-          error: `Permission denied when running "${transport.command}". Please check file permissions or reinstall AionUi.`,
+          error: `Permission denied when running "${transport.command}". Please check file permissions or reinstall ${APP_BRAND_NAME}.`,
         };
       }
 

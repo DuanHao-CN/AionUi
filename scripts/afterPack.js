@@ -2,12 +2,15 @@ const { Arch } = require('builder-util');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { loadBranding } = require('./branding');
 const {
   normalizeArch,
   rebuildSingleModule,
   verifyModuleBinary,
   getModulesToRebuild,
 } = require('./rebuildNativeModules');
+
+const branding = loadBranding();
 
 /**
  * afterPack hook for electron-builder
@@ -59,7 +62,7 @@ module.exports = async function afterPack(context) {
   // Windows/Linux: appOutDir/resources
   let resourcesDir;
   if (electronPlatformName === 'darwin') {
-    const appName = packager?.appInfo?.productFilename || 'AionUi';
+    const appName = packager?.appInfo?.productFilename || branding.build.productName;
     resourcesDir = path.join(appOutDir, `${appName}.app`, 'Contents', 'Resources');
   } else {
     resourcesDir = path.join(appOutDir, 'resources');

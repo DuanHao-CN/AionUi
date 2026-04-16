@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # ============================================================================
-# AionUi — Ubuntu / Debian 一鍵自動化安裝腳本
+# EPS-X — Ubuntu / Debian 一鍵自動化安裝腳本
 # ============================================================================
 # 功能：
 #   1. 自動偵測系統架構 (amd64 / arm64)
 #   2. 從 GitHub Release 下載指定版本的 .deb 套件（預設 latest）
 #   3. 安裝 .deb + 自動修復依賴
 #   4. 安裝 Xvfb 等 headless 運行所需套件
-#   5. 建立服務管理腳本 (/opt/AionUi/start-aionui.sh)
+#   5. 建立服務管理腳本 (/opt/EPS-X/start-eps-x.sh)
 #   6. (可選) 建立 systemd service
 #   7. (可選) 建立桌面捷徑
 #
 # 用法：
-#   curl -fsSL https://raw.githubusercontent.com/iOfficeAI/AionUi/main/scripts/install-ubuntu.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/iOfficeAI/EPS-X/main/scripts/install-ubuntu.sh | bash
 #   # 或指定版本：
-#   AIONUI_VERSION=1.8.25 bash install-ubuntu.sh
+#   EPS_X_VERSION=1.8.25 bash install-ubuntu.sh
 #   # 僅安裝桌面版（跳過 headless 設定）：
-#   AIONUI_MODE=desktop bash install-ubuntu.sh
+#   EPS_X_MODE=desktop bash install-ubuntu.sh
 # ============================================================================
 
 set -euo pipefail
@@ -40,7 +40,7 @@ die()     { error "$*"; exit 1; }
 banner() {
     echo -e "${CYAN}${BOLD}"
     echo "  ╔══════════════════════════════════════════════╗"
-    echo "  ║          AionUi Installer for Ubuntu         ║"
+    echo "  ║           EPS-X Installer for Ubuntu         ║"
     echo "  ╚══════════════════════════════════════════════╝"
     echo -e "${NC}"
 }
@@ -86,30 +86,30 @@ detect_arch() {
 
 # ─── 取得版本號 ──────────────────────────────────────────────────────────────
 resolve_version() {
-    if [[ -n "${AIONUI_VERSION:-}" ]]; then
-        VERSION="$AIONUI_VERSION"
+    if [[ -n "${EPS_X_VERSION:-${AIONUI_VERSION:-}}" ]]; then
+        VERSION="${EPS_X_VERSION:-${AIONUI_VERSION:-}}"
         info "使用指定版本: ${BOLD}v$VERSION${NC}"
     else
         info "正在查詢最新版本..."
         # 透過 GitHub API 取得 latest release tag
         if command -v curl &>/dev/null; then
-            VERSION=$(curl -fsSL "https://api.github.com/repos/iOfficeAI/AionUi/releases/latest" \
+            VERSION=$(curl -fsSL "https://api.github.com/repos/iOfficeAI/EPS-X/releases/latest" \
                 | grep '"tag_name"' | head -1 | sed 's/.*"v\([^"]*\)".*/\1/')
         elif command -v wget &>/dev/null; then
-            VERSION=$(wget -qO- "https://api.github.com/repos/iOfficeAI/AionUi/releases/latest" \
+            VERSION=$(wget -qO- "https://api.github.com/repos/iOfficeAI/EPS-X/releases/latest" \
                 | grep '"tag_name"' | head -1 | sed 's/.*"v\([^"]*\)".*/\1/')
         else
             die "需要 curl 或 wget 來下載，請先安裝: sudo apt-get install -y curl"
         fi
 
         if [[ -z "$VERSION" ]]; then
-            die "無法取得最新版本號，請手動指定: AIONUI_VERSION=1.8.25 bash $0"
+            die "無法取得最新版本號，請手動指定: EPS_X_VERSION=1.8.25 bash $0"
         fi
         info "最新版本: ${BOLD}v$VERSION${NC}"
     fi
 
-    DEB_FILENAME="AionUi-${VERSION}-linux-${DEB_ARCH}.deb"
-    DOWNLOAD_URL="https://github.com/iOfficeAI/AionUi/releases/download/v${VERSION}/${DEB_FILENAME}"
+    DEB_FILENAME="EPS-X-${VERSION}-linux-${DEB_ARCH}.deb"
+    DOWNLOAD_URL="https://github.com/iOfficeAI/EPS-X/releases/download/v${VERSION}/${DEB_FILENAME}"
 }
 
 # ─── 下載 .deb 套件 ──────────────────────────────────────────────────────────
@@ -134,7 +134,7 @@ download_deb() {
 
 # ─── 安裝 .deb + 修復依賴 ────────────────────────────────────────────────────
 install_deb() {
-    info "安裝 AionUi .deb 套件..."
+    info "安裝 EPS-X .deb 套件..."
 
     # dpkg 安裝（可能會缺依賴）
     $SUDO dpkg -i "$DEB_PATH" 2>/dev/null || true
@@ -143,13 +143,13 @@ install_deb() {
     info "修復依賴套件..."
     $SUDO apt-get install -f -y
 
-    success "AionUi v${VERSION} 安裝完成"
+    success "EPS-X v${VERSION} 安裝完成"
 
     # 驗證安裝
-    if command -v AionUi &>/dev/null || [[ -x /usr/bin/AionUi ]]; then
-        success "AionUi 已安裝至 $(which AionUi 2>/dev/null || echo '/usr/bin/AionUi')"
+    if command -v EPS-X &>/dev/null || [[ -x /usr/bin/EPS-X ]]; then
+        success "EPS-X 已安裝至 $(which EPS-X 2>/dev/null || echo '/usr/bin/EPS-X')"
     else
-        warn "安裝可能不完整，找不到 AionUi 執行檔"
+        warn "安裝可能不完整，找不到 EPS-X 執行檔"
     fi
 
     # 清理暫存
@@ -177,8 +177,8 @@ install_headless_deps() {
 
 # ─── 建立服務管理腳本 ─────────────────────────────────────────────────────────
 create_service_script() {
-    local script_dir="/opt/AionUi"
-    local script_path="${script_dir}/start-aionui.sh"
+    local script_dir="/opt/EPS-X"
+    local script_path="${script_dir}/start-eps-x.sh"
 
     info "建立服務管理腳本: $script_path"
     $SUDO mkdir -p "$script_dir"
@@ -186,37 +186,37 @@ create_service_script() {
     $SUDO tee "$script_path" > /dev/null << 'SCRIPT_EOF'
 #!/bin/bash
 # ============================================================================
-# AionUi WebUI Headless 服務管理腳本
-# 用法: ./start-aionui.sh [start|stop|restart|status|logs]
+# EPS-X WebUI Headless 服務管理腳本
+# 用法: ./start-eps-x.sh [start|stop|restart|status|logs]
 # ============================================================================
 
-PIDFILE="/var/run/aionui.pid"
-LOGFILE="/var/log/aionui.log"
-WORKDIR="${AIONUI_WORKDIR:-$HOME}"
+PIDFILE="/var/run/eps-x.pid"
+LOGFILE="/var/log/eps-x.log"
+WORKDIR="${EPS_X_WORKDIR:-${AIONUI_WORKDIR:-$HOME}}"
 
 start() {
     if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
-        echo "⚡ AionUi 已在執行中 (PID: $(cat "$PIDFILE"))"
+        echo "⚡ EPS-X 已在執行中 (PID: $(cat "$PIDFILE"))"
         return 1
     fi
 
-    echo "🚀 正在啟動 AionUi WebUI..."
+    echo "🚀 正在啟動 EPS-X WebUI..."
     cd "$WORKDIR" || exit 1
 
     nohup xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \
-        /usr/bin/AionUi --webui --remote --no-sandbox \
+        /usr/bin/EPS-X --webui --remote --no-sandbox \
         > "$LOGFILE" 2>&1 &
 
     echo $! > "$PIDFILE"
     sleep 3
 
     if kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
-        echo "✅ AionUi 啟動成功 (PID: $(cat "$PIDFILE"))"
+        echo "✅ EPS-X 啟動成功 (PID: $(cat "$PIDFILE"))"
         local ip
         ip=$(hostname -I 2>/dev/null | awk '{print $1}')
         echo "🌐 WebUI: http://${ip:-localhost}:25808"
     else
-        echo "❌ AionUi 啟動失敗，請查看日誌: $LOGFILE"
+        echo "❌ EPS-X 啟動失敗，請查看日誌: $LOGFILE"
         rm -f "$PIDFILE"
         return 1
     fi
@@ -224,18 +224,18 @@ start() {
 
 stop() {
     if [ ! -f "$PIDFILE" ]; then
-        echo "⚠️  AionUi 未在執行"
+        echo "⚠️  EPS-X 未在執行"
         return 1
     fi
     local pid
     pid=$(cat "$PIDFILE")
-    echo "🛑 正在停止 AionUi (PID: $pid)..."
+    echo "🛑 正在停止 EPS-X (PID: $pid)..."
     kill "$pid" 2>/dev/null
     sleep 2
     kill -9 "$pid" 2>/dev/null
-    pkill -f "AionUi --webui" 2>/dev/null
+    pkill -f "EPS-X --webui" 2>/dev/null
     rm -f "$PIDFILE"
-    echo "✅ AionUi 已停止"
+    echo "✅ EPS-X 已停止"
 }
 
 restart() {
@@ -246,10 +246,10 @@ restart() {
 
 status() {
     if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
-        echo "✅ AionUi 執行中 (PID: $(cat "$PIDFILE"))"
+        echo "✅ EPS-X 執行中 (PID: $(cat "$PIDFILE"))"
         ss -tlnp 2>/dev/null | grep 25808 || netstat -tlnp 2>/dev/null | grep 25808 || true
     else
-        echo "⚠️  AionUi 未在執行"
+        echo "⚠️  EPS-X 未在執行"
         rm -f "$PIDFILE" 2>/dev/null
     fi
 }
@@ -272,7 +272,7 @@ case "${1:-}" in
         echo "用法: $0 {start|stop|restart|status|logs}"
         echo ""
         echo "環境變數:"
-        echo "  AIONUI_WORKDIR  - AionUi 工作目錄 (預設: \$HOME)"
+        echo "  EPS_X_WORKDIR   - EPS-X 工作目錄 (相容 AIONUI_WORKDIR, 預設: \$HOME)"
         ;;
     *)
         echo "用法: $0 {start|stop|restart|status|logs}"
@@ -293,14 +293,14 @@ create_systemd_service() {
         return
     fi
 
-    local service_path="/etc/systemd/system/aionui.service"
+    local service_path="/etc/systemd/system/eps-x.service"
 
     info "建立 systemd 服務: $service_path"
 
     $SUDO tee "$service_path" > /dev/null << 'SERVICE_EOF'
 [Unit]
-Description=AionUi AI Agent Desktop App (WebUI Mode)
-Documentation=https://github.com/iOfficeAI/AionUi
+Description=EPS-X AI Agent Desktop App (WebUI Mode)
+Documentation=https://github.com/iOfficeAI/EPS-X
 After=network-online.target
 Wants=network-online.target
 
@@ -308,7 +308,7 @@ Wants=network-online.target
 Type=simple
 User=root
 WorkingDirectory=/root
-ExecStart=/usr/bin/xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" /usr/bin/AionUi --webui --remote --no-sandbox
+ExecStart=/usr/bin/xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" /usr/bin/EPS-X --webui --remote --no-sandbox
 Restart=on-failure
 RestartSec=10
 StandardOutput=journal
@@ -325,31 +325,31 @@ SERVICE_EOF
     $SUDO systemctl daemon-reload
     success "systemd 服務已建立"
     info "使用方式:"
-    echo "    sudo systemctl start aionui     # 啟動"
-    echo "    sudo systemctl stop aionui      # 停止"
-    echo "    sudo systemctl enable aionui    # 開機自動啟動"
-    echo "    sudo systemctl status aionui    # 查看狀態"
-    echo "    journalctl -u aionui -f         # 查看日誌"
+    echo "    sudo systemctl start eps-x      # 啟動"
+    echo "    sudo systemctl stop eps-x       # 停止"
+    echo "    sudo systemctl enable eps-x     # 開機自動啟動"
+    echo "    sudo systemctl status eps-x     # 查看狀態"
+    echo "    journalctl -u eps-x -f          # 查看日誌"
 }
 
 # ─── 建立桌面捷徑 ─────────────────────────────────────────────────────────────
 create_desktop_entry() {
     local desktop_dir="${HOME}/.local/share/applications"
-    local desktop_file="${desktop_dir}/aionui.desktop"
+    local desktop_file="${desktop_dir}/eps-x.desktop"
 
     mkdir -p "$desktop_dir"
 
     cat > "$desktop_file" << 'DESKTOP_EOF'
 [Desktop Entry]
-Name=AionUi
+Name=EPS-X
 Comment=AI Agent Cowork Platform
-Exec=/usr/bin/AionUi --no-sandbox %U
-Icon=AionUi
+Exec=/usr/bin/EPS-X --no-sandbox %U
+Icon=eps-x
 Terminal=false
 Type=Application
 Categories=Office;Utility;Development;
-MimeType=x-scheme-handler/aionui;
-StartupWMClass=AionUi
+MimeType=x-scheme-handler/eps-x;
+StartupWMClass=EPS-X
 DESKTOP_EOF
 
     success "桌面捷徑已建立: $desktop_file"
@@ -359,25 +359,25 @@ DESKTOP_EOF
 print_summary() {
     echo ""
     echo -e "${GREEN}${BOLD}══════════════════════════════════════════════════${NC}"
-    echo -e "${GREEN}${BOLD}  🎉 AionUi v${VERSION} 安裝完成！${NC}"
+    echo -e "${GREEN}${BOLD}  🎉 EPS-X v${VERSION} 安裝完成！${NC}"
     echo -e "${GREEN}${BOLD}══════════════════════════════════════════════════${NC}"
     echo ""
-    echo -e "  ${BOLD}📍 執行檔位置:${NC}  /usr/bin/AionUi"
-    echo -e "  ${BOLD}📍 管理腳本:${NC}    /opt/AionUi/start-aionui.sh"
+    echo -e "  ${BOLD}📍 執行檔位置:${NC}  /usr/bin/EPS-X"
+    echo -e "  ${BOLD}📍 管理腳本:${NC}    /opt/EPS-X/start-eps-x.sh"
     echo ""
 
     if [[ "${MODE}" == "headless" ]]; then
         echo -e "  ${BOLD}🖥️  Headless 模式使用方式:${NC}"
         echo ""
         echo "    # 使用管理腳本"
-        echo "    /opt/AionUi/start-aionui.sh start"
-        echo "    /opt/AionUi/start-aionui.sh status"
-        echo "    /opt/AionUi/start-aionui.sh stop"
+        echo "    /opt/EPS-X/start-eps-x.sh start"
+        echo "    /opt/EPS-X/start-eps-x.sh status"
+        echo "    /opt/EPS-X/start-eps-x.sh stop"
         echo ""
         if command -v systemctl &>/dev/null; then
             echo "    # 或使用 systemd"
-            echo "    sudo systemctl start aionui"
-            echo "    sudo systemctl enable aionui  # 開機自啟"
+            echo "    sudo systemctl start eps-x"
+            echo "    sudo systemctl enable eps-x  # 開機自啟"
             echo ""
         fi
         echo "    # WebUI 預設監聽 http://localhost:25808"
@@ -386,19 +386,19 @@ print_summary() {
         echo -e "  ${BOLD}🖥️  桌面模式使用方式:${NC}"
         echo ""
         echo "    # 直接啟動（桌面環境）"
-        echo "    AionUi --no-sandbox"
+        echo "    EPS-X --no-sandbox"
         echo ""
-        echo "    # 或從應用程式選單尋找 AionUi"
+        echo "    # 或從應用程式選單尋找 EPS-X"
         echo ""
     fi
 
-    echo -e "  ${BOLD}📖 文件:${NC}  https://github.com/iOfficeAI/AionUi"
-    echo -e "  ${BOLD}🐛 回報:${NC}  https://github.com/iOfficeAI/AionUi/issues"
+    echo -e "  ${BOLD}📖 文件:${NC}  https://github.com/iOfficeAI/EPS-X"
+    echo -e "  ${BOLD}🐛 回報:${NC}  https://github.com/iOfficeAI/EPS-X/issues"
     echo ""
 
     if [[ "${MODE}" == "headless" ]]; then
         echo -e "  ${YELLOW}💡 提示:${NC}"
-        echo "     • 設定工作目錄: export AIONUI_WORKDIR=/path/to/workspace"
+        echo "     • 設定工作目錄: export EPS_X_WORKDIR=/path/to/workspace"
         echo "     • 遠端存取方式: SSH 隧道 / ngrok / 直接開放 25808 端口"
         echo "     • 詳細指南: docs/SERVER_DEPLOY_GUIDE.md"
         echo ""
@@ -410,7 +410,7 @@ main() {
     banner
 
     # 安裝模式：headless (預設) 或 desktop
-    MODE="${AIONUI_MODE:-headless}"
+    MODE="${EPS_X_MODE:-${AIONUI_MODE:-headless}}"
     info "安裝模式: ${BOLD}$MODE${NC}"
 
     # Step 1: 前置檢查
