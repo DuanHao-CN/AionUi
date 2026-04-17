@@ -23,13 +23,18 @@ mkdir -p "$OUTPUT_DIR"
 # 1) Copy all distributables (unique file names)
 # ---------------------------------------------------------------------------
 echo "==> Copying distributables from $ARTIFACTS_DIR ..."
-mapfile -t DISTRIBUTABLES < <(find "$ARTIFACTS_DIR" -type f \( \
-  -name "*.exe" -o \
-  -name "*.msi" -o \
-  -name "*.dmg" -o \
-  -name "*.deb" -o \
-  -name "*.zip" \
-\) | sort)
+DISTRIBUTABLES=()
+while IFS= read -r file; do
+  DISTRIBUTABLES+=("$file")
+done < <(
+  find "$ARTIFACTS_DIR" -type f \( \
+    -name "*.exe" -o \
+    -name "*.msi" -o \
+    -name "*.dmg" -o \
+    -name "*.deb" -o \
+    -name "*.zip" \
+  \) | sort
+)
 
 DUPLICATE_BASENAMES=$(for file in "${DISTRIBUTABLES[@]}"; do basename "$file"; done | sort | uniq -d || true)
 if [ -n "$DUPLICATE_BASENAMES" ]; then

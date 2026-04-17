@@ -15,16 +15,21 @@ function getBuildOutputFiles(): string[] {
 }
 
 /**
- * Extract asarUnpack entries from electron-builder.yml that match out/main/*.js
+ * Extract asarUnpack entries from the active JS builder config that match out/main/*.js
  */
 function getAsarUnpackEntries(): string[] {
-  const yml = fs.readFileSync(path.join(ROOT, 'electron-builder.yml'), 'utf-8');
-  const matches = [...yml.matchAll(/-\s*'(out\/main\/[^']+\.js)'/g)];
-  return matches.map((m) => m[1]);
+  const config = require(path.join(ROOT, 'electron-builder.config.js')) as {
+    asarUnpack?: unknown[];
+  };
+
+  return (config.asarUnpack ?? []).filter(
+    (entry): entry is string =>
+      typeof entry === 'string' && entry.startsWith('out/main/') && entry.endsWith('.js')
+  );
 }
 
 describe('MCP asar unpack consistency', () => {
-  it('every MCP build output must be listed in electron-builder.yml asarUnpack', () => {
+  it('every MCP build output must be listed in electron-builder.config.js asarUnpack', () => {
     const buildOutputs = getBuildOutputFiles();
     const asarEntries = getAsarUnpackEntries();
 
@@ -35,7 +40,7 @@ describe('MCP asar unpack consistency', () => {
       throw new Error(
         `MCP scripts built but NOT in asarUnpack:\n` +
           missing.map((f) => `  - ${f}`).join('\n') +
-          `\n\nAdd them to electron-builder.yml asarUnpack section.`
+          `\n\nAdd them to electron-builder.config.js asarUnpack section.`
       );
     }
   });

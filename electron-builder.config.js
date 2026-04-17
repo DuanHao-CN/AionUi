@@ -135,12 +135,7 @@ module.exports = {
   afterPack: 'scripts/afterPack.js',
   afterSign: 'scripts/afterSign.js',
   linux: {
-    target: [
-      {
-        target: 'deb',
-        arch: ['x64', 'arm64'],
-      },
-    ],
+    target: ['deb'],
     icon: 'resources/app.png',
     artifactName: '${productName}-${version}-${os}-${arch}.${ext}',
     category: 'Utility',
@@ -179,7 +174,7 @@ module.exports = {
     '**/node_modules/tree-sitter-bash/**/*',
     'out/main/builtin-mcp-image-gen.js',
     'out/main/team-mcp-stdio.js',
-    'out/main/aion-mcp-stdio.js',
+    'out/main/team-guide-mcp-stdio.js',
   ],
   compression: 'normal',
   removePackageScripts: true,
